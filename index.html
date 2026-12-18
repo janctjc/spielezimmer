@@ -310,7 +310,10 @@ const cfg=()=>({ext:extList(),rounds:+ST.config?.rounds||5,resetAt:+ST.config?.r
 /* Punkte: das n-te entschiedene Spiel des Abends ist n Punkte wert */
 const evRounds=()=>{const ev=cfg().eveningAt;return Object.values(R).filter(r=>r&&r.at&&+r.at>ev)};
 const valueOf=at=>1+evRounds().filter(r=>r.winner&&+r.at<+at).length;
-const ptsOf=r=>r.winner==='R'||r.winner==='B'?(+r.val||1):0;
+/* Wert immer aus der Reihenfolge berechnen, nicht aus einem gespeicherten Feld:
+   so stimmt er auch, wenn ein Gerät mit alter Version das Ergebnis eingetragen hat */
+const numOf=r=>+r.at>cfg().eveningAt?valueOf(r.at):(+r.val||1);
+const ptsOf=r=>r.winner==='R'||r.winner==='B'?numOf(r):0;
 const extList=()=>Array.isArray(ST.config?.ext)?ST.config.ext.map(String):DEFAULT_EXT.slice();
 const played=()=>{const ra=+ST.config?.resetAt||0;return new Set(Object.values(R).filter(r=>r&&r.winner&&+r.at>ra).map(r=>String(r.label)))};
 const curItems=()=>{const all=allItems(),p=played(),left=all.filter(i=>!p.has(i.l));return left.length?left:all};
@@ -345,7 +348,10 @@ const targetRot=(w)=>{
   const want=((360-((w.idx+0.5)*seg+(r()-0.5)*seg*0.6))%360+360)%360;
   return rotNow-(rotNow%360)+360*6+want;
 };
+/* Neue Version der Seite: Geräte mit älterem Stand laden sich beim nächsten Drehen selbst neu */
+const APPV=4;
 const onWheel=()=>{
+  if((+ST.wheel?.v||0)>APPV){try{if(sessionStorage.getItem('sz-upd')!==String(ST.wheel.v)){sessionStorage.setItem('sz-upd',String(ST.wheel.v));location.replace(location.pathname+'?v='+ST.wheel.v);return}}catch(e){}}
   const w=ST.wheel;
   if(!w||!Array.isArray(w.items)||!w.items.length){if(!spinning)drawWheel(curItems());renderStatus();return}
   if(w.id===lastSpin){renderStatus();return}
@@ -377,7 +383,7 @@ $('#spin').addEventListener('click',async()=>{
   const items=curItems(),idx=Math.floor(Math.random()*items.length),n=cfg().rounds;
   const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at=Date.now();
   const ok=await put('rounds/'+id,{id,at,label:items[idx].l,k:items[idx].k,n,winner:'',pR:null,pB:null});
-  if(ok)await put('state/wheel',{id,items,idx,at,n,by:me().name});
+  if(ok)await put('state/wheel',{id,items,idx,at,n,v:APPV,by:me().name});
 });
 
 /* ---------- round evaluation ---------- */
@@ -431,7 +437,7 @@ const renderTable=()=>{
   const cur=all.filter(r=>+r.at>ev),old=all.filter(r=>+r.at<=ev);
   let pR=0,pB=0;cur.forEach(r=>{if(r.winner==='R')pR+=ptsOf(r);if(r.winner==='B')pB+=ptsOf(r)});
   $('#wR').textContent=pR;$('#wB').textContent=pB;
-  const row=r=>{const v=ptsOf(r),c=TEAMS[r.winner]?.c;return `<tr><td>${r.winner?esc(+r.val||''):''}</td><td>${esc(fmt(r.at))}</td><td>${esc(r.label)}</td><td class="num">${r.k==='ext'?(r.winner==='R'?'Sieg':''):r.pR??'–'}</td><td class="num">${r.k==='ext'?(r.winner==='B'?'Sieg':''):r.pB??'–'}</td><td>${winTag(r.winner)}</td><td class="num">${v?`<span class="win ${c}">+${v}</span>`:''}</td></tr>`};
+  const row=r=>{const v=ptsOf(r),c=TEAMS[r.winner]?.c;return `<tr><td>${r.winner?esc(numOf(r)):''}</td><td>${esc(fmt(r.at))}</td><td>${esc(r.label)}</td><td class="num">${r.k==='ext'?(r.winner==='R'?'Sieg':''):r.pR??'–'}</td><td class="num">${r.k==='ext'?(r.winner==='B'?'Sieg':''):r.pB??'–'}</td><td>${winTag(r.winner)}</td><td class="num">${v?`<span class="win ${c}">+${v}</span>`:''}</td></tr>`};
   $('#tbl').innerHTML=cur.length?cur.map(row).join(''):'<tr><td colspan="7">Noch kein Spiel an diesem Abend.</td></tr>';
   $('#older').hidden=!old.length;$('#tblold').innerHTML=old.map(row).join('');
 };
@@ -448,7 +454,7 @@ const renderStatus=()=>{
   const it=w.items[w.idx]||{},r=R[w.id]||{};
   if(spinning){el.innerHTML=`<h2>Das Rad dreht …</h2><p>${esc(w.by||'Jemand')} hat gedreht.</p>`;return}
   let h=`<h2>Diese Runde</h2><div class="big">${esc(it.l)}</div>`;
-  const val=r.winner?(+r.val||1):valueOf(w.at);
+  const val=valueOf(w.at);
   if(r.winner!=='X')h+=`<p><span class="win" style="background:var(--sun)">${r.winner?'':'Wert: '}${val} ${val===1?'Punkt':'Punkte'}</span></p>`;
   if(r.winner){h+=`<p>${r.winner==='X'?'':`+${val} für `}${winTag(r.winner)}${it.k!=='ext'&&(r.pR!=null||r.pB!=null)?` &nbsp;·&nbsp; Rot ${r.pR??'–'} : ${r.pB??'–'} Blau (Ø Punkte)`:''}</p><p>Dreht das Rad für die nächste Runde.</p>`}
   else if(it.k==='ext'){h+=`<p>Spielt ${esc(it.l)} und tragt danach ein, welches Team gewonnen hat.</p><div class="btns"><button class="bR" data-win="R">Team Rot hat gewonnen</button><button class="bB" data-win="B">Team Blau hat gewonnen</button></div><div class="btns" style="margin-top:10px"><button class="ghost" data-win="X">Unentschieden</button></div>`}

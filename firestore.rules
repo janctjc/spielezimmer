@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Nur diese Google-Adressen dürfen lesen und schreiben.
+    // Ersetze die Beispiele durch eure vier Adressen (kleingeschrieben) und füge die Regeln
+    // in der Firebase-Konsole unter Firestore > Regeln ein. Diese Datei selbst bleibt ein Muster.
+    function erlaubt() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'spieler1@example.com',
+          'spieler2@example.com',
+          'spieler3@example.com',
+          'spieler4@example.com'
+        ];
+    }
+    match /{document=**} {
+      allow read, write: if erlaubt();
+    }
+  }
+}

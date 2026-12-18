@@ -235,20 +235,6 @@ const OBJ=[
 ];
 const objSvg=(o,px,extra='')=>`<svg width="${(o.w/100*px).toFixed(1)}" height="${px.toFixed(1)}" viewBox="0 0 ${o.w} 100" aria-label="${o.n}" ${extra}>${o.s}</svg>`;
 
-/* ---------- objects for Farbton ---------- */
-const COL=[
- {n:'Feuerwehrauto',sub:'Lack nach RAL 3000 Feuerrot',hex:'#AF2B1E',d:c=>`<rect x="10" y="60" width="270" height="70" rx="10" fill="${c}"/><rect x="190" y="30" width="90" height="60" rx="8" fill="${c}"/><rect x="204" y="40" width="60" height="26" rx="4" fill="#cdeefd"/><rect x="20" y="40" width="160" height="10" fill="#bbb"/><path d="M30 40 v-8 h140 v8" stroke="#bbb" stroke-width="4" fill="none"/><circle cx="70" cy="132" r="20" fill="#222"/><circle cx="230" cy="132" r="20" fill="#222"/><rect x="215" y="22" width="22" height="8" rx="3" fill="#3a86ff"/>`},
- {n:'Taxi in Deutschland',sub:'Lack nach RAL 1015 Hellelfenbein',hex:'#E6D2B5',d:c=>`<path d="M70 80 L100 40 L200 40 L235 80Z" fill="${c}" stroke="#2a1733" stroke-width="3"/><path d="M84 78 L106 48 L148 48 L148 78Z M156 48 L196 48 L220 78 L156 78Z" fill="#cdeefd"/><rect x="10" y="78" width="280" height="44" rx="14" fill="${c}" stroke="#2a1733" stroke-width="3"/><rect x="128" y="26" width="44" height="14" rx="4" fill="#ffd23f" stroke="#2a1733" stroke-width="2"/><text x="150" y="37" font-size="11" text-anchor="middle" font-family="Fredoka" fill="#2a1733">TAXI</text><circle cx="72" cy="124" r="18" fill="#222"/><circle cx="228" cy="124" r="18" fill="#222"/>`},
- {n:'Autobahnschild',sub:'Grundfarbe nach RAL 5017 Verkehrsblau',hex:'#063971',d:c=>`<rect x="140" y="100" width="10" height="60" fill="#888"/><rect x="30" y="20" width="240" height="90" rx="10" fill="${c}" stroke="#fff" stroke-width="5"/><text x="150" y="60" text-anchor="middle" font-size="26" font-family="Nunito" font-weight="800" fill="#fff">Ausfahrt</text><text x="150" y="92" text-anchor="middle" font-size="20" font-family="Nunito" fill="#fff">Nord  12 km</text>`},
- {n:'Ortsschild',sub:'Grundfarbe nach RAL 1023 Verkehrsgelb',hex:'#F7B500',d:c=>`<rect x="140" y="104" width="10" height="56" fill="#888"/><rect x="30" y="26" width="240" height="82" rx="8" fill="${c}" stroke="#222" stroke-width="5"/><text x="150" y="70" text-anchor="middle" font-size="28" font-family="Nunito" font-weight="800" fill="#222">Spielhausen</text><text x="150" y="94" text-anchor="middle" font-size="14" font-family="Nunito" fill="#222">Landkreis Würfel</text>`},
- {n:'Tennisball',sub:'„Optic Yellow“, ungefähr',hex:'#DFFF4F',d:c=>`<circle cx="150" cy="85" r="70" fill="${c}" stroke="#2a1733" stroke-width="3"/><path d="M95 40 C 130 70, 130 100, 95 130 M205 40 C 170 70, 170 100, 205 130" stroke="#fff" stroke-width="7" fill="none"/>`},
- {n:'Flamingo',sub:'Gefieder, ungefähr',hex:'#F59AB4',d:c=>`<path d="M140 150 v-50 M160 150 l-8 -30 l12 -20" stroke="${c}" stroke-width="5" fill="none"/><ellipse cx="150" cy="90" rx="40" ry="22" fill="${c}"/><path d="M180 80 C 205 60, 175 30, 185 15" stroke="${c}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="188" cy="16" r="10" fill="${c}"/><path d="M196 14 l14 6 l-6 8Z" fill="#222"/><circle cx="190" cy="13" r="1.8" fill="#222"/>`},
- {n:'Reife Banane',sub:'Schale, ungefähr',hex:'#F3D34A',d:c=>`<path d="M40 70 C 60 140, 220 150, 260 60 C 266 48, 256 40, 248 52 C 210 110, 90 110, 56 64 Z" fill="${c}" stroke="#2a1733" stroke-width="3" stroke-linejoin="round"/><path d="M248 52 l8 -16" stroke="#5a4320" stroke-width="8" stroke-linecap="round"/><path d="M40 70 l-6 -4" stroke="#3b2a15" stroke-width="6" stroke-linecap="round"/>`},
- {n:'Aubergine',sub:'Schale, ungefähr',hex:'#3B1E3F',d:c=>`<path d="M120 50 C 60 60, 50 150, 120 155 C 190 160, 250 110, 210 60 C 190 35, 150 40, 120 50Z" fill="${c}"/><path d="M196 52 C 206 40, 220 36, 232 44 C 224 52, 214 58, 210 64Z" fill="#4f7a3a"/><path d="M220 42 l14 -20" stroke="#4f7a3a" stroke-width="6" stroke-linecap="round"/><ellipse cx="120" cy="90" rx="10" ry="26" fill="#fff" opacity=".18"/>`},
- {n:'Pistazienkern',sub:'Kern ohne Haut, ungefähr',hex:'#93C572',d:c=>`<ellipse cx="150" cy="88" rx="80" ry="50" fill="#e8d6b0" stroke="#2a1733" stroke-width="3"/><ellipse cx="150" cy="88" rx="56" ry="34" fill="${c}"/><path d="M80 70 C 110 60, 190 60, 222 72" stroke="#c9b48a" stroke-width="3" fill="none"/>`},
- {n:'Lachsfilet',sub:'roh, ungefähr',hex:'#F4855F',d:c=>`<path d="M40 110 C 50 50, 200 40, 262 70 C 270 90, 250 120, 200 130 C 140 140, 60 140, 40 110Z" fill="${c}"/><path d="M90 60 C 100 90, 95 115, 85 132 M130 52 C 140 85, 135 115, 125 136 M170 50 C 180 85, 175 115, 165 134 M210 56 C 218 85, 214 110, 205 128" stroke="#fff" stroke-width="5" fill="none" opacity=".75"/>`}
-];
-
 /* ---------- colour maths ---------- */
 const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const hslRgb=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return[f(0),f(8),f(4)].map(v=>Math.round(v*255))};
@@ -318,7 +304,7 @@ const del=async path=>{
 const me=()=>P[uid];
 
 /* ---------- wheel ---------- */
-const WEB={mem:'Farbgedächtnis',flag:'Flaggenfarben',size:'Größenvergleich',farb:'Farbton'};
+const WEB={mem:'Farbgedächtnis',flag:'Flaggenfarben',size:'Größenvergleich'};
 const DEFAULT_EXT=['Valorant','Fortnite'];
 const cfg=()=>({ext:extList(),rounds:+ST.config?.rounds||5,resetAt:+ST.config?.resetAt||0,eveningAt:+ST.config?.eveningAt||0});
 /* Punkte: das n-te entschiedene Spiel des Abends ist n Punkte wert */
@@ -549,7 +535,7 @@ const startGame=(k,roundId)=>{
     $('#sv')&&($('#sv').textContent=ok?'Gespeichert. Die Runde wird ausgewertet, sobald alle fertig sind.':'Konnte nicht gespeichert werden.');
     autoClose();
   };
-  ({mem:gMem,flag:gFlag,size:gSize,farb:gFarb})[k]?.(rng,st,done);
+  ({mem:gMem,flag:gFlag,size:gSize})[k]?.(rng,st,done);
 };
 const addPts=(st,pts)=>{st.total+=pts;const t=$('#tot');if(t)t.textContent=Math.round(st.total)+' Punkte'};
 const colorPts=d=>Math.max(0,Math.round(100-d*1.6));
@@ -625,31 +611,6 @@ function gFlag(rng,st,done){
   round();
 }
 
-
-/* ---------- Farbton ---------- */
-const PAL=[];
-for(const l of [30,50,72])for(const h of [0,25,45,60,90,140,180,210,240,300])PAL.push([h,l===50?85:70,l]);
-function gFarb(rng,st,done){
-  const items=shuffleR(COL,rng).slice(0,ROUNDS);
-  const round=()=>{
-    const it=items[st.r];let hsl=[Math.floor(rng()*360),40,55],fin=false;
-    W.innerHTML=head('Farbton',st)+`<p class="task">Welche Farbe hat: ${esc(it.n)}? <span style="font:400 16px Nunito;color:var(--soft)">(${esc(it.sub)})</span></p><div class="cg"><div class="canvas"><svg viewBox="0 0 300 170" id="pic" role="img" aria-label="${esc(it.n)}"></svg></div><div><div class="pal" id="pal">${PAL.map((p,i)=>`<button data-i="${i}" style="background:hsl(${p[0]} ${p[1]}% ${p[2]}%)" aria-label="Palettenfarbe ${i+1}"></button>`).join('')}</div><div id="sls"></div><div class="ctrl"><button id="ok">Das ist sie</button></div><div class="result" id="res"></div><div class="sw" id="sw"></div></div></div>`;
-    bindBack();
-    startClock();
-    const draw=()=>{$('#pic').innerHTML=it.d(rgbHex(hslRgb(...hsl)))};
-    const s=sliders($('#sls'),hsl,()=>{if(!fin)draw()});draw();
-    $('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!fin){PAL[+b.dataset.i].forEach((v,i)=>hsl[i]=v);s.paint();draw()}});
-    $('#ok').addEventListener('click',()=>{
-      if(fin){st.r++;st.r<ROUNDS?round():done();return}
-      fin=true;stopClock();s.off();
-      const mine=rgbHex(hslRgb(...hsl)),d=dE(hexRgb(mine),hexRgb(it.hex)),pts=Math.max(0,Math.round(100-d*2));addPts(st,pts);
-      $('#res').innerHTML=`<strong>+${pts}</strong> Punkte · ΔE ${d.toFixed(1)}, ${verdict(d)}`;
-      $('#sw').innerHTML=`<div style="background:${mine}">Deine ${mine}</div><div style="background:${it.hex}">Richtig ${it.hex}</div>`;
-      $('#ok').textContent=st.r+1<ROUNDS?'Nächste Runde':'Ergebnis';
-    });
-  };
-  round();
-}
 
 /* ---------- Größenvergleich ---------- */
 function gSize(rng,st,done){

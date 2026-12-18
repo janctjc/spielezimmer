@@ -338,9 +338,9 @@ const drawWheel=items=>{
   items.forEach((it,i)=>{
     const a0=i*seg,a1=(i+1)*seg,[x0,y0]=pt(a0,196),[x1,y1]=pt(a1,196);
     const fill=(n>1&&i===n-1&&n%SEG.length===1)?SEG[2]:SEG[i%SEG.length];
-    const lab=it.l.length>15?it.l.slice(0,14)+'…':it.l;
+    const fs=n<=10?16:n<=16?14:n<=24?12:n<=32?10:9,mx=n<=24?15:13,lab=it.l.length>mx?it.l.slice(0,mx-1)+'…':it.l;
     g+=`<path d="M200 200 L${x0.toFixed(2)} ${y0.toFixed(2)} A196 196 0 ${seg>180?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${fill}" stroke="#2a1733" stroke-width="3"/>`;
-    g+=`<text transform="rotate(${(a0+seg/2-90).toFixed(2)} 200 200)" x="380" y="200" text-anchor="end" dominant-baseline="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${n>10?14:16}" fill="#2a1733">${it.k!=='ext'?'★ ':''}${esc(lab)}</text>`;
+    g+=`<text transform="rotate(${(a0+seg/2-90).toFixed(2)} 200 200)" x="380" y="200" text-anchor="end" dominant-baseline="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="${fs}" fill="#2a1733">${it.k!=='ext'?'★ ':''}${esc(lab)}</text>`;
   });
   for(let i=0;i<n;i++){const [x,y]=pt(i*seg,200);g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#fff7ec"/>`}
   $('#rot').innerHTML=g;
@@ -431,7 +431,8 @@ const renderChips=()=>{
 $('#resetw').addEventListener('click',()=>put('state/config',{...cfg(),resetAt:Date.now()}));
 $('#nrounds').addEventListener('change',e=>put('state/config',{...cfg(),rounds:+e.target.value}));
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const ext=extList().filter((_,i)=>i!==+b.dataset.rm);put('state/config',{...cfg(),ext})});
-$('#addf').addEventListener('submit',e=>{e.preventDefault();const v=$('#addname').value.trim();if(!v)return;const ext=extList();if(ext.length>=12)return;put('state/config',{...cfg(),ext:[...ext,v]});$('#addname').value=''});
+$('#addname').addEventListener('input',e=>e.target.setCustomValidity(''));
+$('#addf').addEventListener('submit',e=>{e.preventDefault();const v=$('#addname').value.trim();if(!v)return;const ext=extList();if(ext.length>=40){$('#addname').setCustomValidity('Maximal 40 eigene Spiele');$('#addname').reportValidity();return}if(ext.some(x=>x.toLowerCase()===v.toLowerCase())){$('#addname').setCustomValidity('Das Spiel ist schon auf dem Rad');$('#addname').reportValidity();return}put('state/config',{...cfg(),ext:[...ext,v]});$('#addname').value=''});
 const renderTable=()=>{
   const rows=Object.values(R).filter(r=>r&&r.at).sort((a,b)=>b.at-a.at);
   let wR=0,wB=0;rows.forEach(r=>{if(r.winner==='R')wR++;if(r.winner==='B')wB++});
